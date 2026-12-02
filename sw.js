@@ -7,6 +7,7 @@ const APP_FILES = [
   "./app.js"
 ];
 
+// Cache the app shell for offline visits and retire older caches on activation.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES))
@@ -37,6 +38,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Keep API data live; cache only same-origin static app files.
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -54,6 +56,7 @@ self.addEventListener("fetch", (event) => {
 
 const handledNotifications = new Set();
 
+// Notification interactions feed back into the reminder's adaptive schedule.
 self.addEventListener("push", (event) => {
   if (!event.data) return;
 

@@ -1,4 +1,5 @@
 
+/* Theme tokens and accessibility modes */
 :root {
   --bg: #f4f7f4;
   --surface: #ffffff;
@@ -78,6 +79,7 @@ body.comfort:not(.dark):not(.high-contrast) {
   box-sizing: border-box;
 }
 
+/* Global typography, controls, and shared layout */
 body {
   margin: 0;
   background: var(--bg);
@@ -106,18 +108,9 @@ body.dark .disclaimer {
   border-color: var(--border);
 }
 
-body.dark .hero,
-body.dark .weekly-challenge {
-  background: var(--surface);
-}
-
 body.dark .danger {
   background: #522b2b;
   color: #ffd5d1;
-}
-
-body.dark .brand:hover {
-  background: var(--accent);
 }
 
 body.dark.high-contrast .danger {
@@ -161,14 +154,20 @@ select:focus-visible {
 }
 
 .topbar {
-  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 20;
   border-bottom: 1px solid var(--border);
+  border-bottom-color: #dce6df;
   padding: 16px max(20px, calc((100% - 1120px) / 2));
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 8px 26px rgb(34 62 49 / 5%);
+  backdrop-filter: blur(18px);
 }
 
 .voice-assistant {
@@ -198,12 +197,12 @@ select:focus-visible {
   text-decoration: none;
   font-size: 1.25rem;
   font-weight: 800;
-  transition: background-color .15s, transform .15s;
+  transition: background-color .25s ease, transform .25s ease;
 }
 
 .brand:hover {
-  background: #f8f3ee;
-  transform: translateY(-1px);
+  background: #edf4ef;
+  transform: translateY(-2px);
 }
 
 .brand:focus-visible {
@@ -228,26 +227,42 @@ select:focus-visible {
   place-items: center;
   width: 48px;
   height: 48px;
-  background: var(--accent);
-  border-radius: 16px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #568b78, #315e52);
+  border-radius: 17px;
   font-size: 1.5rem;
+  box-shadow: 0 8px 18px rgb(49 94 82 / 22%);
 }
 
 .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
   color: var(--muted);
-  font-size: .9rem;
+  background: #f7faf7;
+  font-size: .82rem;
 }
 
 .container {
   width: min(1120px, calc(100% - 32px));
-  margin: 28px auto 60px;
+  margin: 34px auto 60px;
 }
 
 .hero {
-  padding: clamp(24px, 5vw, 52px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(28px, 6vw, 66px);
+  border: 1px solid rgb(255 255 255 / 75%);
   border-radius: 28px;
-  background: linear-gradient(135deg, #efe1d5, #faf5ee);
+  background:
+    radial-gradient(ellipse at 10% 12%, rgb(255 255 255 / 82%), transparent 34%),
+    linear-gradient(125deg, #e1eee6 0%, #f0f3e9 52%, #f5ebdf 100%);
   margin-bottom: 28px;
+  box-shadow: 0 24px 60px rgb(43 75 58 / 9%);
 }
 
 .upcoming-panel {
@@ -359,6 +374,7 @@ h3 {
   color: var(--danger);
 }
 
+/* Primary navigation and section-specific layouts */
 .navigation {
   display: flex;
   gap: 8px;
@@ -1007,6 +1023,7 @@ dialog::backdrop {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Responsive sizing and motion preferences */
 @media (max-width: 600px) {
   .topbar {
     padding: 14px 16px;
@@ -1081,6 +1098,7 @@ dialog::backdrop {
   }
 }
 
+/* Decorative surfaces and persistent header treatment */
 body {
   min-height: 100vh;
   background:
@@ -1088,43 +1106,6 @@ body {
     radial-gradient(ellipse at 92% 38%, #e8eee7 0, transparent 30rem),
     var(--bg);
   background-attachment: fixed;
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom-color: #dce6df;
-  background: rgb(255 255 255 / 88%);
-  box-shadow: 0 8px 26px rgb(34 62 49 / 5%);
-  backdrop-filter: blur(18px);
-}
-
-.brand {
-  transition: background-color .25s ease, transform .25s ease;
-}
-
-.brand:hover {
-  background: #edf4ef;
-  transform: translateY(-2px);
-}
-
-.brand-icon {
-  color: #fff;
-  background: linear-gradient(145deg, #568b78, #315e52);
-  border-radius: 17px;
-  box-shadow: 0 8px 18px rgb(49 94 82 / 22%);
-}
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 13px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: #f7faf7;
-  font-size: .82rem;
 }
 
 .status::before {
@@ -1136,20 +1117,36 @@ body {
   content: "";
 }
 
-.container {
-  margin-top: 34px;
+/* Match the header surfaces to the active theme tokens. */
+body.dark .topbar {
+  border-bottom-color: var(--border);
+  background: rgb(35 40 39 / 94%);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 24%);
 }
 
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(28px, 6vw, 66px);
-  border: 1px solid rgb(255 255 255 / 75%);
-  background:
-    radial-gradient(ellipse at 10% 12%, rgb(255 255 255 / 82%), transparent 34%),
-    linear-gradient(125deg, #e1eee6 0%, #f0f3e9 52%, #f5ebdf 100%);
-  box-shadow: 0 24px 60px rgb(43 75 58 / 9%);
+body.dark .brand:hover {
+  background: var(--accent);
+}
+
+body.dark .brand-icon {
+  background: linear-gradient(145deg, #3d7963, #285447);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 24%);
+}
+
+body.dark .status {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+body.dark.high-contrast .topbar {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+body.dark.high-contrast .brand-icon {
+  background: var(--primary);
+  color: var(--bg);
+  box-shadow: none;
 }
 
 .hero::before,
@@ -1256,6 +1253,39 @@ body {
 .navigation button.active {
   background: linear-gradient(135deg, #4a806f, #315f53);
   box-shadow: 0 5px 13px rgb(49 95 83 / 20%);
+}
+
+body.dark .navigation {
+  border-color: var(--border);
+  background: rgb(35 40 39 / 94%);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 24%);
+}
+
+body.dark .navigation button {
+  color: var(--text);
+}
+
+body.dark .navigation button:hover {
+  background: var(--accent);
+  color: var(--text);
+}
+
+body.dark .navigation button.active {
+  background: linear-gradient(135deg, #3d7963, #285447);
+  color: #ffffff;
+  box-shadow: 0 5px 13px rgb(0 0 0 / 24%);
+}
+
+body.dark.high-contrast .navigation {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+body.dark.high-contrast .navigation button.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg);
+  box-shadow: none;
 }
 
 .page {

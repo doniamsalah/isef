@@ -37,6 +37,7 @@ const attributeSources = new WeakMap();
 let translationObserver = null;
 let currentTranslationLanguage = null;
 
+// Keep translations in one table so static and dynamically added text use the same lookup.
 const translationRows = [
   ["ذاكرتي | Zakerty", "Zakerty | Family Memories", "Zakerty | Souvenirs de famille"],
   ["ذ", "Z", "Z"],
@@ -519,16 +520,21 @@ function difficultyName(difficulty) {
   return names[difficulty]?.[languageIndex] || "—";
 }
 
+// Persist people, sessions, and stories with the same JSON format.
+function saveCollection(key, items) {
+  localStorage.setItem(key, JSON.stringify(items));
+}
+
 function savePeople() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people));
+  saveCollection(STORAGE_KEY, state.people);
 }
 
 function saveSessions() {
-  localStorage.setItem(SESSIONS_KEY, JSON.stringify(state.sessions));
+  saveCollection(SESSIONS_KEY, state.sessions);
 }
 
 function saveStories() {
-  localStorage.setItem(STORIES_KEY, JSON.stringify(state.stories));
+  saveCollection(STORIES_KEY, state.stories);
 }
 
 function makeId() {
@@ -545,7 +551,7 @@ function escapeHtml(value = "") {
   })[character]);
 }
 
-/* IndexedDB photo storage */
+/* Keep media blobs in IndexedDB instead of expanding localStorage records. */
 
 function openPhotoDB() {
   return new Promise((resolve, reject) => {
@@ -574,144 +580,97 @@ function openPhotoDB() {
   });
 }
 
-async function savePhoto(id, blob) {
-  const db = await openPhotoDB();
+// Share transaction cleanup and error handling across photo and audio stores.
+function runIndexedDBTransaction(storeName, mode, operation) {
+  return openPhotoDB().then((db) => new Promise((resolve, reject) => {
+    let transaction;
+    let request;
+    let result;
+    let settled = false;
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(PHOTO_STORE, "readwrite");
-    transaction.objectStore(PHOTO_STORE).put({ id, blob });
-
-    transaction.oncomplete = () => {
+    const close = () => {
+      if (settled) return;
+      settled = true;
       db.close();
-      resolve();
+    };
+    const fail = (error) => {
+      close();
+      reject(error);
     };
 
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
+    try {
+      transaction = db.transaction(storeName, mode);
+      request = operation(transaction.objectStore(storeName));
+      if (request) {
+        request.onsuccess = () => {
+          result = request.result;
+        };
+        request.onerror = () => fail(request.error);
+      }
+
+      transaction.oncomplete = () => {
+        close();
+        resolve(result);
+      };
+      transaction.onerror = () => fail(transaction.error);
+      transaction.onabort = () => fail(
+        transaction.error || new Error("IndexedDB transaction was aborted.")
+      );
+    } catch (error) {
+      fail(error);
+    }
+  }));
 }
 
-async function getPhoto(id) {
-  const db = await openPhotoDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(PHOTO_STORE, "readonly");
-    const request = transaction.objectStore(PHOTO_STORE).get(id);
-
-    request.onsuccess = () => {
-      db.close();
-      resolve(request.result?.blob || null);
-    };
-
-    request.onerror = () => {
-      db.close();
-      reject(request.error);
-    };
-  });
+function saveStoredBlob(storeName, id, blob) {
+  return runIndexedDBTransaction(storeName, "readwrite", (store) =>
+    store.put({ id, blob })
+  );
 }
 
-async function saveAudio(id, blob) {
-  const db = await openPhotoDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(AUDIO_STORE, "readwrite");
-    transaction.objectStore(AUDIO_STORE).put({ id, blob });
-    transaction.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
+async function getStoredBlob(storeName, id) {
+  const record = await runIndexedDBTransaction(storeName, "readonly", (store) =>
+    store.get(id)
+  );
+  return record?.blob || null;
 }
 
-async function getAudio(id) {
-  const db = await openPhotoDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(AUDIO_STORE, "readonly");
-    const request = transaction.objectStore(AUDIO_STORE).get(id);
-    request.onsuccess = () => {
-      db.close();
-      resolve(request.result?.blob || null);
-    };
-    request.onerror = () => {
-      db.close();
-      reject(request.error);
-    };
-  });
+function deleteStoredBlob(storeName, id) {
+  return runIndexedDBTransaction(storeName, "readwrite", (store) =>
+    store.delete(id)
+  );
 }
 
-async function deleteAudio(id) {
-  const db = await openPhotoDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(AUDIO_STORE, "readwrite");
-    transaction.objectStore(AUDIO_STORE).delete(id);
-    transaction.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
+function savePhoto(id, blob) {
+  return saveStoredBlob(PHOTO_STORE, id, blob);
 }
 
-async function saveStoryAudio(id, blob) {
-  const db = await openPhotoDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORY_AUDIO_STORE, "readwrite");
-    transaction.objectStore(STORY_AUDIO_STORE).put({ id, blob });
-    transaction.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
+function getPhoto(id) {
+  return getStoredBlob(PHOTO_STORE, id);
 }
 
-async function getStoryAudio(id) {
-  const db = await openPhotoDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORY_AUDIO_STORE, "readonly");
-    const request = transaction.objectStore(STORY_AUDIO_STORE).get(id);
-    request.onsuccess = () => {
-      db.close();
-      resolve(request.result?.blob || null);
-    };
-    request.onerror = () => {
-      db.close();
-      reject(request.error);
-    };
-  });
+function saveAudio(id, blob) {
+  return saveStoredBlob(AUDIO_STORE, id, blob);
 }
 
-async function deleteStoryAudio(id) {
-  const db = await openPhotoDB();
+function getAudio(id) {
+  return getStoredBlob(AUDIO_STORE, id);
+}
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORY_AUDIO_STORE, "readwrite");
-    transaction.objectStore(STORY_AUDIO_STORE).delete(id);
-    transaction.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
+function deleteAudio(id) {
+  return deleteStoredBlob(AUDIO_STORE, id);
+}
+
+function saveStoryAudio(id, blob) {
+  return saveStoredBlob(STORY_AUDIO_STORE, id, blob);
+}
+
+function getStoryAudio(id) {
+  return getStoredBlob(STORY_AUDIO_STORE, id);
+}
+
+function deleteStoryAudio(id) {
+  return deleteStoredBlob(STORY_AUDIO_STORE, id);
 }
 
 async function getMemoryAudio(story, person) {
@@ -722,16 +681,7 @@ async function getMemoryAudio(story, person) {
 
 async function deletePhoto(id) {
   try {
-    const db = await openPhotoDB();
-
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction(PHOTO_STORE, "readwrite");
-      transaction.objectStore(PHOTO_STORE).delete(id);
-      transaction.oncomplete = resolve;
-      transaction.onerror = () => reject(transaction.error);
-    });
-
-    db.close();
+    await deleteStoredBlob(PHOTO_STORE, id);
   } catch (error) {
     console.error("Photo deletion failed:", error);
   }
@@ -750,7 +700,7 @@ function revokeImageUrls(container = document) {
   });
 }
 
-/* Navigation */
+/* Navigation toggles one page at a time and initializes its page-specific data. */
 
 async function showPage(pageId) {
   document.querySelectorAll(".page").forEach((page) => {
@@ -1103,6 +1053,7 @@ function openPersonEditor(id) {
   personDialog.showModal();
 }
 
+// Exclude a person's descendants from the parent menu to prevent circular links.
 function getFamilyDescendants(personId) {
   const descendants = new Set();
   const pending = [personId];
@@ -3930,6 +3881,7 @@ function blobToDataUrl(blob) {
   });
 }
 
+// PBKDF2 derives a key from the password; AES-GCM encrypts the backup payload.
 async function deriveBackupKey(password, salt) {
   const material = await crypto.subtle.importKey(
     "raw",
@@ -4377,7 +4329,8 @@ async function init() {
   const status = $(".status");
 
   try {
-    await openPhotoDB();
+    const db = await openPhotoDB();
+    db.close();
     if (status) status.textContent = "البيانات محفوظة على هذا الجهاز";
   } catch {
     if (status) status.textContent = "تخزين الصور غير متاح في هذا المتصفح";

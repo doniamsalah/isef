@@ -14,6 +14,7 @@
 </head>
 
 <body>
+  <!-- Header: app identity, local-storage status, and voice controls. -->
   <header class="topbar">
     <a class="brand" href="#home" data-go="home" aria-label="العودة للرئيسية">
       <span class="brand-icon" aria-hidden="true">ذ</span>
@@ -36,7 +37,9 @@
     </div>
   </header>
 
+  <!-- The navigation below switches among these top-level app sections. -->
   <main class="container">
+    <!-- Home summary and featured family memories. -->
     <section id="home" class="page hero">
       <p class="eyebrow">ذكريات العيلة في مكان واحد</p>
 
@@ -84,6 +87,7 @@
       </section>
     </section>
 
+    <!-- Primary navigation for the app sections. -->
     <nav class="navigation" aria-label="القائمة الرئيسية">
       <button data-go="home" class="active" aria-current="page">
         الرئيسية
@@ -110,6 +114,7 @@
       </button>
     </nav>
 
+    <!-- Family profiles and relationship tree. -->
     <section id="family" class="page hidden" aria-labelledby="familyTitle">
       <div class="section-heading">
         <div>
@@ -164,6 +169,7 @@
       </p>
     </section>
 
+    <!-- Family stories, photos, and recordings. -->
     <section id="stories" class="page hidden" aria-labelledby="storiesTitle">
       <h2 id="storiesTitle">حكايات العيلة 📖</h2>
       <p class="muted">
@@ -221,6 +227,7 @@
       </p>
     </section>
 
+    <!-- Memory activities and their dynamic game area. -->
     <section id="games" class="page hidden" aria-labelledby="gamesTitle">
       <h2 id="gamesTitle">أنشطة التذكّر 🧠</h2>
 
@@ -313,6 +320,7 @@
       ></div>
     </section>
 
+    <!-- Session summaries and data export. -->
     <section id="research" class="page hidden" aria-labelledby="researchTitle">
       <h2 id="researchTitle">مختبر التجارب 📊</h2>
 
@@ -400,6 +408,7 @@
       </section>
     </section>
 
+    <!-- Privacy, reminders, accessibility, and backup controls. -->
     <section id="settings" class="page hidden" aria-labelledby="settingsTitle">
       <h2 id="settingsTitle">الخصوصية والإعدادات 🔒</h2>
 
@@ -623,6 +632,7 @@
     </footer>
   </main>
 
+  <!-- Modal forms stay outside the main pages so they can open from any section. -->
   <dialog id="backupPasswordDialog" aria-labelledby="backupPasswordTitle">
     <form id="backupPasswordForm">
       <div class="dialog-heading">
