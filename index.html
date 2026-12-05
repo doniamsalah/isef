@@ -363,7 +363,7 @@
         </article>
 
         <article class="stat-card">
-          <span>متوسط الدقة</span>
+          <span>الدقة المجمعة</span>
           <strong id="averageAccuracy">—</strong>
         </article>
 
@@ -371,7 +371,27 @@
           <span>متوسط زمن الإجابة</span>
           <strong id="averageTime">—</strong>
         </article>
+        <article class="stat-card">
+          <span>الإجابات المسجلة</span>
+          <strong id="answerCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>الأسئلة المتخطاة</span>
+          <strong id="skippedCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>التلميحات المستخدمة</span>
+          <strong id="hintCount">0</strong>
+        </article>
       </div>
+
+      <section class="panel" aria-labelledby="activitySummaryTitle">
+        <h3 id="activitySummaryTitle">النتائج حسب النشاط</h3>
+        <p class="help">
+          الدقة محسوبة من إجمالي الإجابات الصحيحة من بين الإجابات المسجلة، ولا تشمل الأسئلة المتخطاة.
+        </p>
+        <div id="activitySummary"></div>
+      </section>
 
       <section class="panel" aria-labelledby="chartTitle">
         <h3 id="chartTitle">دقة الإجابات في آخر الجلسات</h3>

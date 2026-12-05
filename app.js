@@ -131,8 +131,28 @@ const translationRows = [
   ["بعد الظهر", "Afternoon", "Après-midi"],
   ["المساء", "Evening", "Soir"],
   ["الجلسات", "Sessions", "Séances"],
-  ["متوسط الدقة", "Average accuracy", "Précision moyenne"],
+  ["الدقة المجمعة", "Pooled accuracy", "Précision globale"],
   ["متوسط زمن الإجابة", "Average response time", "Temps de réponse moyen"],
+  ["الإجابات المسجلة", "Recorded answers", "Réponses enregistrées"],
+  ["الأسئلة المتخطاة", "Skipped questions", "Questions ignorées"],
+  ["التلميحات المستخدمة", "Hints used", "Indices utilisés"],
+  ["النتائج حسب النشاط", "Results by activity", "Résultats par activité"],
+  ["الدقة محسوبة من إجمالي الإجابات الصحيحة من بين الإجابات المسجلة، ولا تشمل الأسئلة المتخطاة.", "Accuracy is calculated from all correct answers among recorded answers; skipped questions are excluded.", "La précision est calculée à partir de toutes les réponses correctes parmi les réponses enregistrées ; les questions ignorées sont exclues."],
+  ["الإجابات الصحيحة", "Correct answers", "Réponses correctes"],
+  ["إجابات مسجلة", "Recorded answers", "Réponses enregistrées"],
+  ["إجابة صحيحة", "Correct answer", "Réponse correcte"],
+  ["إجابة غير صحيحة", "Incorrect answer", "Réponse incorrecte"],
+  ["أسئلة متخطاة", "Skipped questions", "Questions ignorées"],
+  ["تلميحات", "Hints", "Indices"],
+  ["وسيط زمن الإجابة", "Median response time", "Temps de réponse médian"],
+  ["مدة الجلسة", "Session duration", "Durée de la séance"],
+  ["نهاية الجلسة", "Session ending", "Fin de la séance"],
+  ["أُنهيت يدويًا", "Ended manually", "Terminée manuellement"],
+  ["اكتملت", "Completed", "Terminée"],
+  ["لا توجد بيانات قابلة للتحليل بعد.", "There is no analyzable data yet.", "Aucune donnée exploitable pour le moment."],
+  ["من", "of", "sur"],
+  ["الدقة", "Accuracy", "Précision"],
+  ["غير متاحة", "Unavailable", "Indisponible"],
   ["دقة الإجابات في آخر الجلسات", "Answer accuracy in recent sessions", "Précision des réponses lors des dernières séances"],
   ["هتظهر النتائج هنا بعد حفظ أول جلسة", "Results will appear here after the first session is saved.", "Les résultats apparaîtront ici après l’enregistrement de la première séance."],
   ["@aria-label:رسم بياني لدقة الإجابات في الجلسات المسجلة", "@aria-label:Chart of answer accuracy in recorded sessions", "@aria-label:Graphique de la précision des réponses aux séances enregistrées"],
@@ -272,6 +292,20 @@ const translationRows = [
   ["المعلومة تساعد على التذكّر", "A clue to help remember", "Un indice pour aider à se souvenir"],
   ["تلميح: اسمع الاسم", "Hint: listen to the name", "Indice : écouter le nom"],
   ["تلميح يساعد على التذكر", "A clue to help you remember", "Un indice pour vous aider à vous souvenir"],
+  ["أظهر التلميح التالي", "Show the next hint", "Afficher l’indice suivant"],
+  ["تلميحات مستخدمة في السؤال", "Hints used for this question", "Indices utilisés pour cette question"],
+  ["استبعدنا اختيارًا، خذوا وقتكم في الباقي.", "We removed one option. Take your time with the remaining choices.", "Nous avons retiré une option. Prenez votre temps avec les choix restants."],
+  ["ممكن نعدّي السؤال براحتنا ونكمل سوا ❤️", "It’s okay to skip this question and continue together ❤️", "On peut passer cette question tranquillement et continuer ensemble ❤️"],
+  ["كل محاولة بتساعدنا نكمل الحكاية، ومفيش إجابة غلط تستدعي الزعل ❤️", "Every try helps us continue the story, and no answer is worth feeling bad about ❤️", "Chaque essai nous aide à poursuivre l’histoire, et aucune réponse ne mérite de se sentir mal ❤️"],
+  ["الإجابة كانت", "The answer was", "La réponse était"],
+  ["النتائج دي وصفية للجلسة دي فقط، ومش تشخيص طبي ولا دليل لوحدها على تحسّن الذاكرة.", "These results describe this session only; they are not a medical diagnosis or evidence of memory improvement on their own.", "Ces résultats décrivent uniquement cette séance ; ils ne constituent pas un diagnostic médical ni une preuve d’amélioration de la mémoire à eux seuls."],
+  ["صلة القرابة", "Relationship", "Lien de parenté"],
+  ["معلومة تساعد على التذكر", "A clue to help remember", "Un indice pour aider à se souvenir"],
+  ["خدوا وقتكم وتأملوا السؤال براحتكم.", "Take your time and think about the question at your own pace.", "Prenez votre temps pour réfléchir à la question à votre rythme."],
+  ["راجعوا المعلومة وخدوا وقتكم في الاختيار.", "Review the clue and take your time choosing.", "Relisez l’indice et prenez votre temps pour choisir."],
+  ["ابدأوا بمقارنة الأعمار المسجلة.", "Start by comparing the recorded ages.", "Commencez par comparer les âges enregistrés."],
+  ["أكبر عمر مسجل هو", "The oldest recorded age is", "L’âge enregistré le plus élevé est"],
+  ["أصغر عمر مسجل هو", "The youngest recorded age is", "L’âge enregistré le plus bas est"],
   ["مافيش إجابة غلط", "There are no wrong answers", "Il n’y a pas de mauvaise réponse"],
   ["العودة للأنشطة", "Back to activities", "Retour aux activités"],
   ["عودة", "Back", "Retour"],
@@ -2439,7 +2473,11 @@ function beginGame(gameType) {
     hints: 0,
     skipped: 0,
     responseTimes: [],
-    orderAttempts: 0
+    orderAttempts: 0,
+    currentQuestionHints: 0,
+    questionResolved: false,
+    pendingEncouragement: "",
+    lastRecordedHintCount: 0
   };
 
   $("#gameArea")?.classList.remove("hidden");
@@ -2533,7 +2571,108 @@ function recordAnswer(correct, responseTime) {
   game.answered += 1;
   if (correct) game.correct += 1;
   game.responseTimes.push(responseTime);
-  game.questions.push({ correct, responseTime });
+  const hintsUsed = game.hints - game.lastRecordedHintCount;
+  game.lastRecordedHintCount = game.hints;
+  game.questions.push({
+    correct,
+    responseTime,
+    hintsUsed
+  });
+}
+
+function createProgressiveHintButton(panel, game, person, options, feedback, visibleClue = "") {
+  const hintButton = document.createElement("button");
+  hintButton.type = "button";
+  hintButton.className = "secondary";
+  hintButton.textContent = translatedPhrase("أظهر التلميح التالي");
+
+  const hintCount = document.createElement("small");
+  hintCount.className = "help";
+  hintCount.setAttribute("role", "status");
+  hintCount.setAttribute("aria-live", "polite");
+  hintCount.textContent =
+    `${translatedPhrase("تلميحات مستخدمة في السؤال")}: ${game.currentQuestionHints || 0}`;
+
+  const clue = personClueDetails(person).find((item) => item !== visibleClue);
+  const cues = [
+    person.relation
+      ? `${translatedPhrase("صلة القرابة")}: ${person.relation}.`
+      : translatedPhrase("خدوا وقتكم وتأملوا السؤال براحتكم."),
+    clue
+      ? `${translatedPhrase("معلومة تساعد على التذكر")}: ${clue}.`
+      : translatedPhrase("راجعوا المعلومة وخدوا وقتكم في الاختيار.")
+  ];
+  let cueIndex = 0;
+
+  hintButton.addEventListener("click", () => {
+    if (hintButton.disabled || game.questionResolved) return;
+
+    let message;
+    if (cueIndex < cues.length) {
+      message = cues[cueIndex];
+      cueIndex += 1;
+    } else {
+      const distractor = Array.from(options.querySelectorAll("button"))
+        .find((button) => button.dataset.personId !== person.id);
+      if (!distractor) {
+        hintButton.disabled = true;
+        return;
+      }
+      distractor.remove();
+      message = translatedPhrase("استبعدنا اختيارًا، خذوا وقتكم في الباقي.");
+    }
+
+    game.hints += 1;
+    game.currentQuestionHints = (game.currentQuestionHints || 0) + 1;
+    feedback.textContent = message;
+    feedback.className = "feedback";
+    hintCount.textContent =
+      `${translatedPhrase("تلميحات مستخدمة في السؤال")}: ${game.currentQuestionHints}`;
+
+    const remainingDistractors = Array.from(options.querySelectorAll("button"))
+      .some((button) => button.dataset.personId !== person.id);
+    if (cueIndex >= cues.length && !remainingDistractors) hintButton.disabled = true;
+  });
+
+  panel.append(hintButton, hintCount);
+  return hintButton;
+}
+
+function skipCurrentQuestion(game) {
+  if (!game || game.questionResolved) return false;
+  game.questionResolved = true;
+  game.skipped += 1;
+  game.pendingEncouragement = "ممكن نعدّي السؤال براحتنا ونكمل سوا ❤️";
+  return true;
+}
+
+function addPendingQuestionEncouragement(panel, game) {
+  if (!game.pendingEncouragement) return;
+  const message = document.createElement("p");
+  message.className = "feedback";
+  message.textContent = translatedPhrase(game.pendingEncouragement);
+  panel.append(message);
+  game.pendingEncouragement = "";
+}
+
+function addQuestionSkipButton(panel, game, options, hintButton, label, onSkip) {
+  const skipButton = document.createElement("button");
+  skipButton.type = "button";
+  skipButton.className = "secondary";
+  skipButton.textContent = translatedPhrase(label);
+  skipButton.addEventListener("click", () => {
+    if (!skipCurrentQuestion(game)) return;
+    if (hintButton) hintButton.disabled = true;
+    if (options) {
+      options.querySelectorAll("button").forEach((button) => {
+        button.disabled = true;
+      });
+    }
+    skipButton.disabled = true;
+    onSkip();
+  });
+  panel.append(skipButton);
+  return skipButton;
 }
 
 /* Smart Recall: gentle retrieval cues with caregiver-selected review spacing */
@@ -2822,11 +2961,14 @@ async function showVoiceQuestion() {
     return;
   }
 
+  game.currentQuestionHints = 0;
+  game.questionResolved = false;
   const person = game.queue[game.index];
   const panel = gameShell(
     "مين بيتكلم؟",
     `اسمع التسجيل واختار الشخص المناسب. السؤال ${game.index + 1} من ${game.queue.length}.`
   );
+  addPendingQuestionEncouragement(panel, game);
 
   const recording = await getAudio(person.id);
   if (!recording) {
@@ -2854,23 +2996,29 @@ async function showVoiceQuestion() {
   const options = document.createElement("div");
   options.className = "answer-options";
   const feedback = createFeedback(panel);
+  let hintButton;
+  let skipButton;
 
   choices.forEach((choice) => {
     const button = document.createElement("button");
     button.textContent = choice.name;
+    button.dataset.personId = choice.id;
     button.addEventListener("click", () => {
-      if (button.disabled) return;
+      if (button.disabled || game.questionResolved) return;
 
       const correct = choice.id === person.id;
       recordAnswer(correct, Date.now() - game.questionStartedAt);
+      game.questionResolved = true;
+      hintButton.disabled = true;
+      skipButton.disabled = true;
       options.querySelectorAll("button").forEach((option) => {
         option.disabled = true;
       });
 
       feedback.textContent = correct
         ? "عرفت الصوت! إجابة صحيحة ❤️"
-        : `ولا يهمك، ده كان صوت ${person.name}.`;
-      feedback.className = `feedback ${correct ? "good" : "bad"}`;
+        : `${translatedPhrase("الإجابة كانت")}: ${person.name}. ${translatedPhrase("كل محاولة بتساعدنا نكمل الحكاية، ومفيش إجابة غلط تستدعي الزعل ❤️")}`;
+      feedback.className = correct ? "feedback good" : "feedback";
 
       const nextButton = document.createElement("button");
       nextButton.className = "primary";
@@ -2886,17 +3034,19 @@ async function showVoiceQuestion() {
   });
 
   panel.append(options);
-
-  const skipButton = document.createElement("button");
-  skipButton.className = "secondary";
-  skipButton.textContent = "تخطي التسجيل";
-  skipButton.addEventListener("click", () => {
-    game.skipped += 1;
-    game.index += 1;
-    game.questionStartedAt = Date.now();
-    showVoiceQuestion();
-  });
-  panel.append(skipButton);
+  hintButton = createProgressiveHintButton(panel, game, person, options, feedback);
+  skipButton = addQuestionSkipButton(
+    panel,
+    game,
+    options,
+    hintButton,
+    "تخطي التسجيل",
+    () => {
+      game.index += 1;
+      game.questionStartedAt = Date.now();
+      showVoiceQuestion();
+    }
+  );
   addEndButton(panel);
 }
 
@@ -2918,10 +3068,13 @@ async function showWhoQuestion() {
     return;
   }
 
+  game.currentQuestionHints = 0;
+  game.questionResolved = false;
   const person = game.queue[game.index];
   const questionText =
     `مين ده؟ اختار الاسم المناسب للصورة. السؤال ${game.index + 1} من ${game.queue.length}.`;
   const panel = gameShell("مين ده؟", `السؤال ${game.index + 1} من ${game.queue.length}`);
+  addPendingQuestionEncouragement(panel, game);
   addQuestionAudio(panel, questionText);
 
   const img = document.createElement("img");
@@ -2948,13 +3101,16 @@ async function showWhoQuestion() {
 
   const choices = shuffle([person, ...distractors]);
   const feedback = createFeedback(panel);
+  let hintButton;
+  let skipButton;
 
   choices.forEach((choice) => {
     const button = document.createElement("button");
     button.textContent = choice.name;
+    button.dataset.personId = choice.id;
 
     button.addEventListener("click", () => {
-      if (button.disabled) return;
+      if (button.disabled || game.questionResolved) return;
 
       const elapsed = Date.now() - game.questionStartedAt;
       const correct = choice.id === person.id;
@@ -2964,10 +3120,13 @@ async function showWhoQuestion() {
       });
 
       recordAnswer(correct, elapsed);
+      game.questionResolved = true;
+      hintButton.disabled = true;
+      skipButton.disabled = true;
       feedback.textContent = correct
         ? "إجابة صحيحة، برافو! ❤️"
-        : `ولا يهمك، الإجابة هي ${person.name}.`;
-      feedback.className = `feedback ${correct ? "good" : "bad"}`;
+        : `${translatedPhrase("الإجابة كانت")}: ${person.name}. ${translatedPhrase("كل محاولة بتساعدنا نكمل الحكاية، ومفيش إجابة غلط تستدعي الزعل ❤️")}`;
+      feedback.className = correct ? "feedback good" : "feedback";
 
       const nextButton = document.createElement("button");
       nextButton.className = "primary";
@@ -2986,27 +3145,19 @@ async function showWhoQuestion() {
 
   panel.append(options);
 
-  const hearButton = document.createElement("button");
-  hearButton.className = "secondary";
-  hearButton.textContent = "اسمع الاسم";
-  hearButton.addEventListener("click", () => {
-    game.hints += 1;
-    if (!speakArabic(person.name)) {
-      alert("تشغيل الصوت غير مدعوم في هذا المتصفح.");
+  hintButton = createProgressiveHintButton(panel, game, person, options, feedback);
+  skipButton = addQuestionSkipButton(
+    panel,
+    game,
+    options,
+    hintButton,
+    "تخطي السؤال",
+    () => {
+      game.questionStartedAt = Date.now();
+      game.index += 1;
+      showWhoQuestion();
     }
-  });
-
-  const skipButton = document.createElement("button");
-  skipButton.className = "secondary";
-  skipButton.textContent = "تخطي السؤال";
-  skipButton.addEventListener("click", () => {
-    game.skipped += 1;
-    game.questionStartedAt = Date.now();
-    game.index += 1;
-    showWhoQuestion();
-  });
-
-  panel.append(hearButton, skipButton);
+  );
   addEndButton(panel);
 }
 
@@ -3028,12 +3179,16 @@ async function showClueQuestion() {
     return;
   }
 
+  game.currentQuestionHints = 0;
+  game.questionResolved = false;
   const person = game.queue[game.index];
-  const clueText = personClue(person);
+  const clueParts = personClueDetails(person);
+  const clueText = clueParts[Math.floor(Math.random() * clueParts.length)] || personClue(person);
   const panel = gameShell(
     "فاكر الحكاية؟",
     "اقرأ المعلومة وحاول تعرف مين الشخص المقصود."
   );
+  addPendingQuestionEncouragement(panel, game);
   addQuestionAudio(
     panel,
     `فاكر الحكاية؟ اقرأ التلميح وحاول تعرف مين الشخص المقصود. ${clueText}`
@@ -3051,13 +3206,16 @@ async function showClueQuestion() {
 
   const choices = shuffle([person, ...others]);
   const feedback = createFeedback(panel);
+  let hintButton;
+  let skipButton;
 
   choices.forEach((choice) => {
     const button = document.createElement("button");
     button.textContent = choice.name;
+    button.dataset.personId = choice.id;
 
     button.addEventListener("click", () => {
-      if (button.disabled) return;
+      if (button.disabled || game.questionResolved) return;
 
       const elapsed = Date.now() - game.questionStartedAt;
       const correct = choice.id === person.id;
@@ -3067,10 +3225,13 @@ async function showClueQuestion() {
       });
 
       recordAnswer(correct, elapsed);
+      game.questionResolved = true;
+      hintButton.disabled = true;
+      skipButton.disabled = true;
       feedback.textContent = correct
         ? "صح! حلو إنك افتكرت الحكاية. ❤️"
-        : `الإجابة الصحيحة هي ${person.name}.`;
-      feedback.className = `feedback ${correct ? "good" : "bad"}`;
+        : `${translatedPhrase("الإجابة كانت")}: ${person.name}. ${translatedPhrase("كل محاولة بتساعدنا نكمل الحكاية، ومفيش إجابة غلط تستدعي الزعل ❤️")}`;
+      feedback.className = correct ? "feedback good" : "feedback";
 
       const nextButton = document.createElement("button");
       nextButton.className = "primary";
@@ -3089,37 +3250,33 @@ async function showClueQuestion() {
 
   panel.append(options);
 
-  const hintButton = document.createElement("button");
-  hintButton.className = "secondary";
-  hintButton.textContent = "تلميح: اسمع الاسم";
-  hintButton.addEventListener("click", () => {
-    game.hints += 1;
-    if (!speakArabic(person.name)) {
-      alert("تشغيل الصوت غير مدعوم في هذا المتصفح.");
+  hintButton = createProgressiveHintButton(panel, game, person, options, feedback, clueText);
+  skipButton = addQuestionSkipButton(
+    panel,
+    game,
+    options,
+    hintButton,
+    "تخطي",
+    () => {
+      game.index += 1;
+      game.questionStartedAt = Date.now();
+      showClueQuestion();
     }
-  });
-
-  const skipButton = document.createElement("button");
-  skipButton.className = "secondary";
-  skipButton.textContent = "تخطي";
-  skipButton.addEventListener("click", () => {
-    game.skipped += 1;
-    game.index += 1;
-    game.questionStartedAt = Date.now();
-    showClueQuestion();
-  });
-
-  panel.append(hintButton, skipButton);
+  );
   addEndButton(panel);
 }
 
-function personClue(person) {
+function personClueDetails(person) {
   return [
     person.note,
     person.favoriteFood && `أكلته المفضلة ${person.favoriteFood}`,
     person.favoriteSong && `أغنيته المفضلة ${person.favoriteSong}`,
     person.importantPlace && `مكان مميز له ${person.importantPlace}`
-  ].filter(Boolean).join(" · ");
+  ].filter(Boolean);
+}
+
+function personClue(person) {
+  return personClueDetails(person).join(" · ");
 }
 
 /* Gentle, unscored reminiscence activity */
@@ -3297,6 +3454,8 @@ function startOrderGame() {
 
   game.queue = shuffle(state.people);
   game.orderAttempts = 0;
+  game.currentQuestionHints = 0;
+  game.questionResolved = false;
 
   const panel = gameShell(
     "ترتيب العيلة",
@@ -3307,7 +3466,8 @@ function startOrderGame() {
     "رتّب أفراد العيلة من الأكبر للأصغر حسب العمر المدخل. تقدر تحرّك كل اسم لفوق أو لتحت."
   );
 
-  if (game.queue.some((person) => !Number.isFinite(person.age))) {
+  const allAgesKnown = game.queue.every((person) => Number.isFinite(person.age));
+  if (!allAgesKnown) {
     const warning = document.createElement("p");
     warning.className = "feedback";
     warning.textContent =
@@ -3364,21 +3524,67 @@ function startOrderGame() {
   panel.append(list);
 
   const feedback = createFeedback(panel);
+  const hintButton = document.createElement("button");
+  hintButton.type = "button";
+  hintButton.className = "secondary";
+  hintButton.textContent = translatedPhrase("أظهر التلميح التالي");
+  const hintCount = document.createElement("small");
+  hintCount.className = "help";
+  hintCount.setAttribute("role", "status");
+  hintCount.setAttribute("aria-live", "polite");
+  hintCount.textContent =
+    `${translatedPhrase("تلميحات مستخدمة في السؤال")}: ${game.currentQuestionHints}`;
+  let hintLevel = 0;
+
+  hintButton.addEventListener("click", () => {
+    if (hintButton.disabled || game.questionResolved) return;
+
+    if (hintLevel === 0) {
+      feedback.textContent = translatedPhrase("ابدأوا بمقارنة الأعمار المسجلة.");
+    } else if (hintLevel === 1 && allAgesKnown) {
+      const oldestIndex = game.queue.reduce(
+        (index, person, currentIndex, queue) =>
+          person.age > queue[index].age ? currentIndex : index,
+        0
+      );
+      const [oldest] = game.queue.splice(oldestIndex, 1);
+      game.queue.unshift(oldest);
+      renderOrderList();
+      feedback.textContent = `${translatedPhrase("أكبر عمر مسجل هو")} ${oldest.name}.`;
+    } else if (hintLevel === 2 && allAgesKnown) {
+      const youngestIndex = game.queue.reduce(
+        (index, person, currentIndex, queue) =>
+          person.age < queue[index].age ? currentIndex : index,
+        0
+      );
+      const [youngest] = game.queue.splice(youngestIndex, 1);
+      game.queue.push(youngest);
+      renderOrderList();
+      feedback.textContent = `${translatedPhrase("أصغر عمر مسجل هو")} ${youngest.name}.`;
+    } else {
+      feedback.textContent = translatedPhrase("راجعوا المعلومة وخدوا وقتكم في الاختيار.");
+    }
+
+    game.hints += 1;
+    game.currentQuestionHints += 1;
+    hintLevel += 1;
+    hintCount.textContent =
+      `${translatedPhrase("تلميحات مستخدمة في السؤال")}: ${game.currentQuestionHints}`;
+    feedback.className = "feedback";
+    if (hintLevel >= 3) hintButton.disabled = true;
+  });
 
   const checkButton = document.createElement("button");
   checkButton.className = "primary";
   checkButton.textContent = "تحقق من الترتيب";
   checkButton.addEventListener("click", () => {
+    if (checkButton.disabled || game.questionResolved) return;
     game.orderAttempts += 1;
-
-    const allAgesKnown = game.queue.every((person) =>
-      Number.isFinite(person.age)
-    );
 
     if (!allAgesKnown) {
       feedback.textContent =
         "مش هنقدر نقيس الدقة لحد ما الأعمار المعروفة تتسجل. تقدر تنهي الجلسة من غير حساب دقة الترتيب.";
-      feedback.className = "feedback bad";
+      feedback.className = "feedback";
       return;
     }
 
@@ -3390,10 +3596,13 @@ function startOrderGame() {
     recordAnswer(correct, Date.now() - game.questionStartedAt);
     feedback.textContent = correct
       ? "الترتيب صحيح! أحسنت. ❤️"
-      : "لسه فيه اختلاف بسيط. جرّب تاني براحتك.";
-    feedback.className = `feedback ${correct ? "good" : "bad"}`;
+      : translatedPhrase("كل محاولة بتساعدنا نكمل الحكاية، ومفيش إجابة غلط تستدعي الزعل ❤️");
+    feedback.className = correct ? "feedback good" : "feedback";
 
     if (correct) {
+      game.questionResolved = true;
+      hintButton.disabled = true;
+      skipButton.disabled = true;
       checkButton.disabled = true;
       const finishButton = document.createElement("button");
       finishButton.className = "primary";
@@ -3405,7 +3614,15 @@ function startOrderGame() {
     }
   });
 
-  panel.append(checkButton);
+  panel.append(hintButton, hintCount, checkButton);
+  const skipButton = addQuestionSkipButton(
+    panel,
+    game,
+    null,
+    hintButton,
+    "تخطي السؤال",
+    () => finishGame(false)
+  );
   addEndButton(panel);
 }
 
@@ -3446,6 +3663,11 @@ function finishGame(manualEnd) {
     hints: game.hints,
     skipped: game.skipped,
     avgResponseMs,
+    questionResults: game.questions.map((question) => ({
+      correct: question.correct,
+      responseTimeMs: question.responseTime,
+      hintsUsed: question.hintsUsed
+    })),
     manuallyEnded: Boolean(manualEnd),
     orderAttempts: game.orderAttempts || 0
   };
@@ -3488,8 +3710,10 @@ function finishGame(manualEnd) {
   });
 
   const message = document.createElement("p");
-  message.textContent =
-    "النتائج دي وصفية للجلسة دي فقط، ومش تشخيص طبي ولا دليل لوحدها على تحسّن الذاكرة.";
+  message.textContent = [
+    translatedPhrase("النتائج دي وصفية للجلسة دي فقط، ومش تشخيص طبي ولا دليل لوحدها على تحسّن الذاكرة."),
+    game.skipped ? translatedPhrase("ممكن نعدّي السؤال براحتنا ونكمل سوا ❤️") : ""
+  ].filter(Boolean).join(" ");
 
   const researchButton = document.createElement("button");
   researchButton.className = "primary";
@@ -3508,34 +3732,41 @@ function renderResearch() {
   const count = $("#sessionCount");
   const accuracy = $("#averageAccuracy");
   const time = $("#averageTime");
+  const answerCount = $("#answerCount");
+  const skippedCount = $("#skippedCount");
+  const hintCount = $("#hintCount");
   const list = $("#sessionList");
+  const activitySummary = $("#activitySummary");
 
   if (count) count.textContent = sessions.length;
 
-  const sessionsWithAccuracy = sessions.filter(
-    (session) => Number.isFinite(session.accuracy)
-  );
+  const totals = createSessionAggregate();
+  const activities = new Map();
+  sessions.forEach((session) => {
+    addSessionToAggregate(totals, session);
+    const type = session.gameType || "unknown";
+    if (!activities.has(type)) activities.set(type, createSessionAggregate());
+    addSessionToAggregate(activities.get(type), session);
+  });
 
-  const avgAccuracy = sessionsWithAccuracy.length
-    ? Math.round(
-        sessionsWithAccuracy.reduce((sum, session) => sum + session.accuracy, 0) /
-        sessionsWithAccuracy.length
-      )
+  const accuracyPercent = totals.answered
+    ? Math.round((totals.correct / totals.answered) * 100)
+    : null;
+  const averageResponseMs = totals.responseCount
+    ? Math.round(totals.responseTimeTotalMs / totals.responseCount)
     : null;
 
-  const sessionsWithTime = sessions.filter(
-    (session) => Number.isFinite(session.avgResponseMs)
-  );
+  if (accuracy) accuracy.textContent = accuracyPercent === null ? "—" : `${accuracyPercent}%`;
+  if (time) {
+    time.textContent = averageResponseMs === null
+      ? "—"
+      : `${(averageResponseMs / 1000).toFixed(1)} ث`;
+  }
+  if (answerCount) answerCount.textContent = String(totals.answered);
+  if (skippedCount) skippedCount.textContent = String(totals.skipped);
+  if (hintCount) hintCount.textContent = String(totals.hints);
 
-  const avgTime = sessionsWithTime.length
-    ? Math.round(
-        sessionsWithTime.reduce((sum, session) => sum + session.avgResponseMs, 0) /
-        sessionsWithTime.length
-      )
-    : null;
-
-  if (accuracy) accuracy.textContent = avgAccuracy === null ? "—" : `${avgAccuracy}%`;
-  if (time) time.textContent = avgTime === null ? "—" : `${(avgTime / 1000).toFixed(1)} ث`;
+  renderActivitySummary(activitySummary, activities);
 
   if (list) {
     list.replaceChildren();
@@ -3547,10 +3778,11 @@ function renderResearch() {
       list.append(empty);
     } else {
       [...sessions].reverse().forEach((session) => {
-        const row = document.createElement("div");
-        row.className = "session-row";
-
-        const details = document.createElement("div");
+        const entry = document.createElement("details");
+        entry.className = "session-entry";
+        const summary = document.createElement("summary");
+        summary.className = "session-row";
+        const summaryText = document.createElement("span");
         const date = new Date(session.date);
 
         const title = document.createElement("strong");
@@ -3558,7 +3790,7 @@ function renderResearch() {
           `${gameName(session.gameType)} — ${session.participantCode}` +
           (session.difficulty ? ` · ${difficultyName(session.difficulty)}` : "");
 
-        const subtitle = document.createElement("div");
+        const subtitle = document.createElement("span");
         subtitle.className = "muted";
         subtitle.textContent =
           `${date.toLocaleString(getLocaleTag())} • ${translatedPhrase({
@@ -3567,20 +3799,138 @@ function renderResearch() {
             evening: "المساء"
           }[session.timeOfDay] || session.timeOfDay)}`;
 
-        details.append(title, subtitle);
+        summaryText.append(title, subtitle);
 
         const result = document.createElement("span");
-        result.textContent = session.accuracy === null
-          ? "الدقة: غير متاحة"
-          : `الدقة: ${session.accuracy}%`;
+        result.textContent = !Number.isFinite(session.accuracy)
+          ? `${translatedPhrase("الدقة")}: ${translatedPhrase("غير متاحة")}`
+          : `${translatedPhrase("الدقة")}: ${session.accuracy}%`;
 
-        row.append(details, result);
-        list.append(row);
+        summary.append(summaryText, result);
+        entry.append(summary, createSessionDetailGrid(session));
+        list.append(entry);
       });
     }
   }
 
   drawChart(sessions);
+}
+
+function createSessionAggregate() {
+  return {
+    sessions: 0,
+    answered: 0,
+    correct: 0,
+    skipped: 0,
+    hints: 0,
+    responseTimeTotalMs: 0,
+    responseCount: 0
+  };
+}
+
+function addSessionToAggregate(aggregate, session) {
+  const answered = Number.isFinite(session.answered) ? Math.max(0, session.answered) : 0;
+  const correct = Number.isFinite(session.correct)
+    ? Math.min(answered, Math.max(0, session.correct))
+    : 0;
+  aggregate.sessions += 1;
+  aggregate.answered += answered;
+  aggregate.correct += correct;
+  aggregate.skipped += Number.isFinite(session.skipped) ? Math.max(0, session.skipped) : 0;
+  aggregate.hints += Number.isFinite(session.hints) ? Math.max(0, session.hints) : 0;
+
+  if (Array.isArray(session.questionResults)) {
+    session.questionResults.forEach((question) => {
+      if (Number.isFinite(question.responseTimeMs) && question.responseTimeMs >= 0) {
+        aggregate.responseTimeTotalMs += question.responseTimeMs;
+        aggregate.responseCount += 1;
+      }
+    });
+  } else if (answered && Number.isFinite(session.avgResponseMs) && session.avgResponseMs >= 0) {
+    aggregate.responseTimeTotalMs += session.avgResponseMs * answered;
+    aggregate.responseCount += answered;
+  }
+}
+
+function renderActivitySummary(container, activities) {
+  if (!container) return;
+  container.replaceChildren();
+
+  if (!activities.size) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = translatedPhrase("لا توجد بيانات قابلة للتحليل بعد.");
+    container.append(empty);
+    return;
+  }
+
+  activities.forEach((aggregate, type) => {
+    const row = document.createElement("div");
+    row.className = "session-row activity-summary-row";
+
+    const name = document.createElement("strong");
+    name.textContent = gameName(type);
+
+    const stats = document.createElement("span");
+    const accuracy = aggregate.answered
+      ? `${Math.round((aggregate.correct / aggregate.answered) * 100)}%`
+      : "—";
+    stats.textContent =
+      `${translatedPhrase("الدقة")}: ${accuracy} · ` +
+      `${translatedPhrase("الإجابات الصحيحة")}: ${aggregate.correct} ${translatedPhrase("من")} ${aggregate.answered} · ` +
+      `${translatedPhrase("الأسئلة المتخطاة")}: ${aggregate.skipped} · ` +
+      `${translatedPhrase("التلميحات المستخدمة")}: ${aggregate.hints}`;
+
+    row.append(name, stats);
+    container.append(row);
+  });
+}
+
+function createSessionDetailGrid(session) {
+  const grid = document.createElement("div");
+  grid.className = "session-detail-grid";
+  const answered = Number.isFinite(session.answered) ? Math.max(0, session.answered) : 0;
+  const correct = Number.isFinite(session.correct)
+    ? Math.min(answered, Math.max(0, session.correct))
+    : 0;
+  const questionResults = Array.isArray(session.questionResults)
+    ? session.questionResults.filter((question) =>
+        Number.isFinite(question.responseTimeMs) && question.responseTimeMs >= 0
+      )
+    : [];
+  const responseTimes = questionResults
+    .map((question) => question.responseTimeMs)
+    .sort((left, right) => left - right);
+  const medianResponseMs = responseTimes.length
+    ? responseTimes.length % 2
+      ? responseTimes[(responseTimes.length - 1) / 2]
+      : (responseTimes[responseTimes.length / 2 - 1] + responseTimes[responseTimes.length / 2]) / 2
+    : null;
+  const avgResponseMs = responseTimes.length
+    ? responseTimes.reduce((sum, value) => sum + value, 0) / responseTimes.length
+    : Number.isFinite(session.avgResponseMs)
+      ? session.avgResponseMs
+      : null;
+  const durationSeconds = Number.isFinite(session.durationMs)
+    ? Math.round(session.durationMs / 1000)
+    : null;
+  const values = [
+    ["إجابة صحيحة", String(correct)],
+    ["إجابة غير صحيحة", String(Math.max(0, answered - correct))],
+    ["أسئلة متخطاة", String(Number.isFinite(session.skipped) ? session.skipped : 0)],
+    ["تلميحات", String(Number.isFinite(session.hints) ? session.hints : 0)],
+    ["متوسط زمن الإجابة", avgResponseMs === null ? "—" : `${(avgResponseMs / 1000).toFixed(1)} ث`],
+    ["وسيط زمن الإجابة", medianResponseMs === null ? "—" : `${(medianResponseMs / 1000).toFixed(1)} ث`],
+    ["مدة الجلسة", durationSeconds === null ? "—" : `${durationSeconds} ث`],
+    ["نهاية الجلسة", translatedPhrase(session.manuallyEnded ? "أُنهيت يدويًا" : "اكتملت")]
+  ];
+
+  values.forEach(([label, value]) => {
+    const item = document.createElement("span");
+    item.textContent = `${translatedPhrase(label)}: ${value}`;
+    grid.append(item);
+  });
+  return grid;
 }
 
 function gameName(type) {
@@ -3719,6 +4069,7 @@ $("#exportCsv")?.addEventListener("click", () => {
     "hints",
     "skipped",
     "avgResponseMs",
+    "questionResults",
     "manuallyEnded",
     "orderAttempts"
   ];
